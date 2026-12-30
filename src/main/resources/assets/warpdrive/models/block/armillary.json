@@ -1,0 +1,8 @@
+{
+  "parent":"minecraft:block/block",
+  "textures":{"base":"minecraft:block/polished_andesite","trim":"minecraft:block/gold_block","particle":"minecraft:block/polished_andesite"},
+  "elements":[
+    {"from":[1,0,1],"to":[15,2,15],"faces":{"down":{"texture":"#base"},"up":{"texture":"#base"},"north":{"texture":"#base"},"south":{"texture":"#base"},"west":{"texture":"#base"},"east":{"texture":"#base"}}},
+    {"from":[3,2,3],"to":[13,3,13],"faces":{"up":{"texture":"#trim"},"north":{"texture":"#trim"},"south":{"texture":"#trim"},"west":{"texture":"#trim"},"east":{"texture":"#trim"}}}
+  ]
+}
