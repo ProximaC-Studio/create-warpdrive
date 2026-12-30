@@ -10,6 +10,7 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.phys.AABB;
 import studio.proximac.warpdrive.content.ArmillaryBlockEntity;
 
 /** A small, independently rotating set of metal hoops around a luminous core. */
@@ -59,7 +60,18 @@ public final class ArmillaryRenderer implements BlockEntityRenderer<ArmillaryBlo
             }
         }
         poses.popPose();
+        FieldRenderer.render(entity, partialTick, poses, buffers);
     }
+
+    @Override
+    public AABB getRenderBoundingBox(ArmillaryBlockEntity entity) { return entity.fieldRenderBounds(); }
+
+    @Override
+    // Sable caches this decision when it builds the sublevel mesh.
+    public boolean shouldRenderOffScreen(ArmillaryBlockEntity entity) { return true; }
+
+    @Override
+    public int getViewDistance() { return 256; }
 
     private static double noise(int frame, int arc, int step) {
         double n = Math.sin(frame * 12.9898 + arc * 78.233 + step * 37.719) * 43758.5453;
