@@ -1,1 +1,5 @@
-{"block.warpdrive.armillary":"Armillary"}
+{
+  "block.warpdrive.armillary": "Armillary",
+  "message.warpdrive.preview_started": "Field compression preview started",
+  "message.warpdrive.preview_unavailable": "Assemble the ship and wait for the field to charge"
+}

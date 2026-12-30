@@ -12,6 +12,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import studio.proximac.warpdrive.compat.SableFieldLocator;
 import studio.proximac.warpdrive.math.FieldBounds;
+import studio.proximac.warpdrive.math.CompressionCurve;
 
 /** Create kinetic input, server-owned field progress and client animation. */
 public final class ArmillaryBlockEntity extends KineticBlockEntity implements BlockEntitySubLevelActor {
@@ -25,6 +26,7 @@ public final class ArmillaryBlockEntity extends KineticBlockEntity implements Bl
     private double fieldRadius;
     private long lastShipTick = Long.MIN_VALUE;
     private int shipTicks;
+    private long sequenceStart = -1;
 
     public ArmillaryBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -38,6 +40,7 @@ public final class ArmillaryBlockEntity extends KineticBlockEntity implements Bl
             if (fieldProgress > 0 && lastShipTick != Long.MIN_VALUE && level.getGameTime() - lastShipTick > 2) {
                 fieldProgress = 0;
                 fieldRadius = 0;
+                sequenceStart = -1;
                 sendData();
             }
             return;
@@ -56,6 +59,10 @@ public final class ArmillaryBlockEntity extends KineticBlockEntity implements Bl
         if (level == null || level.isClientSide || ship.isRemoved()) return;
         lastShipTick = level.getGameTime();
         boolean powered = Math.abs(getSpeed()) > 0 && !isOverStressed();
+        if (sequenceStart >= 0 && (!powered || level.getGameTime() - sequenceStart >= CompressionCurve.DURATION)) {
+            sequenceStart = -1;
+            sendData();
+        }
         float old = fieldProgress;
         fieldProgress = Math.max(0, Math.min(1, fieldProgress + (powered ? 0.01f : -0.02f)));
         if (fieldProgress > 0 && (shipTicks % 10 == 0 || fieldRadius == 0)) {
@@ -81,6 +88,7 @@ public final class ArmillaryBlockEntity extends KineticBlockEntity implements Bl
     protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.write(tag, registries, clientPacket);
         if (!clientPacket) return;
+        tag.putLong("SequenceStart", sequenceStart);
         tag.putFloat("FieldProgress", fieldProgress);
         tag.putDouble("FieldRadius", fieldRadius);
         tag.putDouble("FieldX", fieldOffset.x);
@@ -92,9 +100,26 @@ public final class ArmillaryBlockEntity extends KineticBlockEntity implements Bl
     protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.read(tag, registries, clientPacket);
         if (!clientPacket) return;
+        sequenceStart = tag.contains("SequenceStart") ? tag.getLong("SequenceStart") : -1;
         fieldProgress = tag.getFloat("FieldProgress");
         fieldRadius = tag.getDouble("FieldRadius");
         fieldOffset = new Vec3(tag.getDouble("FieldX"), tag.getDouble("FieldY"), tag.getDouble("FieldZ"));
+    }
+
+    /** Starts a visual preview on the server when the field has finished charging. */
+    public boolean beginCompression() {
+        if (level == null || level.isClientSide || lastShipTick == Long.MIN_VALUE
+                || level.getGameTime() - lastShipTick > 2 || fieldProgress < 0.99f
+                || fieldRadius <= 0 || sequenceStart >= 0 || getSpeed() == 0 || isOverStressed()) return false;
+        sequenceStart = level.getGameTime();
+        sendData();
+        return true;
+    }
+
+    public double sequenceTime(float partialTick) {
+        if (sequenceStart < 0 || level == null) return -1;
+        double elapsed = level.getGameTime() - sequenceStart + partialTick;
+        return elapsed >= CompressionCurve.DURATION ? -1 : Math.max(0, elapsed);
     }
 
     public float spin(float partialTick) { return previousSpin + (spin - previousSpin) * partialTick; }

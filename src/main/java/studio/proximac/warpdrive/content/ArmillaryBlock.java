@@ -5,6 +5,11 @@ import com.simibubi.create.content.kinetics.base.RotatedPillarKineticBlock;
 import com.simibubi.create.foundation.block.IBE;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -17,6 +22,17 @@ public final class ArmillaryBlock extends RotatedPillarKineticBlock implements I
 
     @Override
     protected MapCodec<? extends RotatedPillarKineticBlock> codec() { return CODEC; }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
+                                                Player player, BlockHitResult hit) {
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof ArmillaryBlockEntity armillary) {
+            boolean started = armillary.beginCompression();
+            player.displayClientMessage(Component.translatable(started
+                    ? "message.warpdrive.preview_started" : "message.warpdrive.preview_unavailable"), true);
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide);
+    }
 
     @Override
     public boolean hasShaftTowards(LevelReader level, BlockPos pos, BlockState state, Direction face) {

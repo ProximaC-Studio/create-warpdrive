@@ -46,3 +46,9 @@ tasks.register('verifyFieldBounds', JavaExec) {
     mainClass = 'studio.proximac.warpdrive.math.FieldBoundsTest'
 }
 tasks.named('check') { dependsOn 'verifyFieldBounds' }
+tasks.register('verifyCompressionCurve', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'studio.proximac.warpdrive.math.CompressionCurveTest'
+}
+tasks.named('check') { dependsOn 'verifyCompressionCurve' }
