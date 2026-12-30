@@ -7,12 +7,18 @@
 - [AeroWarptics](https://github.com/ICEconchy/Aerowarptics) documents its use of Sable sublevels, local/world poses and connected hulls. Its code and assets are CC BY-NC-SA 4.0 and are not included here. Review that license before adapting any of them.
 - [Sable source](https://github.com/ryanhcode/Sable) is the reference for the future ship integration.
 
-## Planned integration
+## Current implementation
 
-The Armillary uses Create kinetic input and local ring animation. SableFieldLocator measures the owning sublevel and Sable-reported connections in the owner’s plot space. The server advances field progress and sends bounds to clients. FieldRenderer draws a translucent sphere. This preview does not move ships and has not been tested in game.
+The Armillary uses Create kinetic input and local ring animation. SableFieldLocator measures the owning sublevel and Sable-reported connections in the owner’s plot space. The server advances field progress and sends bounds and the preview start tick to clients. CompressionCurve supplies the reversible 90-tick sequence. FieldRenderer draws a world-space surface and bands. LensPass samples the scene color and depth after the level render to bend the background around visible fields.
 
-The locator samples connected hull bounds every ten ticks while active. Connections are limited to those returned by Sable. Test moving and connected hulls and confirm render culling and synchronization on a dedicated server.
+The lens pass handles up to four visible fields and is skipped for a camera inside the field, Fabulous graphics, Iris or Oculus. It uses a screen-space approximation and cannot reveal geometry hidden behind foreground objects. The preview does not move ships. Rendering and Sable integration have not been verified in game.
 
-Next implement server-authoritative warp state, destination validation and safe relocation. Synchronize phase, timing and field bounds to tracking clients and passengers. Add the field shader, lightning, transit and arrival effects with a non-shader fallback. Test moving and connected hulls, passengers and dedicated servers in game.
+## Validation
+
+Run `./gradlew build` with Java 21 for the bounds and compression checks. In game, test the field from above, below and around a moving ship. Check foreground occlusion, charging, power loss, window resizing and the graphics fallbacks. Test connected hulls and synchronization on a dedicated server. The locator samples bounds every ten ticks while active, and only includes connections reported by Sable.
+
+## Next integration
+
+Implement server-authoritative warp state, destination validation and safe relocation. Synchronize phase, timing and field bounds to tracking clients and passengers. Add transit and arrival effects, then test moving and connected hulls, passengers and dedicated servers in game.
 
 Avoid committing third-party mod jars. Check the installed Aeronautics/Sable versions against their API before adding compile dependencies.

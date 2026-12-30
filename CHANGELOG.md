@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0-dev
+
+- Added a server-triggered, synchronized compression preview with easing and a flash.
+- Added a depth-aware screen-space lens pass and animated field bands.
+- Added compression timing checks. In-game validation remains pending.
+
 ## 0.2.0-dev
 
 - Added Sable-based hull measurement and a powered spherical field preview.
