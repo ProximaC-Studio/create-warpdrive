@@ -1,2 +1,21 @@
-# create-warpdrive
-A Create: Aeronautics addon featuring armillary-powered warp travel
+# Create: Warpdrive
+
+An experimental Create: Aeronautics addon for armillary-powered warp travel on Minecraft 1.21.1 / NeoForge.
+
+## Current prototype
+
+- A craftable armillary block accepting Create shaft rotation
+- Three animated rings, a luminous core and procedural sparks
+- A standalone bounding-sphere calculation for future ship fields
+
+Ship discovery, warp activation, relocation, the enclosing field, lensing, transit and navigation screens are planned. The prototype does not yet teleport ships.
+
+See the [user guide and crafting recipe](docs/user-guide.md) for installation and operation.
+
+## Development
+
+Use Java 21 and run `./gradlew build`. Use `./gradlew runClient` to launch the development client. Install a compatible Create: Aeronautics distribution and its dependencies in the development run's mods directory for integration testing. Third-party jars are not included.
+
+The build uses Create 6.0.10 and NeoForge 21.1.233 for development. The runtime metadata currently targets NeoForge 21.1.233 or newer. Check compatibility against the installed Aeronautics release.
+
+See [development notes](docs/development.md) for references and the integration plan.
