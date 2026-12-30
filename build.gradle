@@ -64,3 +64,9 @@ tasks.register('verifyJumpSide', JavaExec) {
     mainClass = 'studio.proximac.warpdrive.math.JumpSideTest'
 }
 tasks.named('check') { dependsOn 'verifyJumpSide' }
+tasks.register('verifyConnectedArrival', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'studio.proximac.warpdrive.math.ConnectedArrivalTest'
+}
+tasks.named('check') { dependsOn 'verifyConnectedArrival' }

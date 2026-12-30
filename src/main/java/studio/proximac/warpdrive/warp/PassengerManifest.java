@@ -26,19 +26,25 @@ public final class PassengerManifest {
      * Returns null if a nearby entity cannot be confidently assigned to this ship.
      * Plot-resident entities remain in the plot and are not moved here.
      */
-    public static PassengerManifest capture(ServerSubLevel ship, AABB source) {
+    public static PassengerManifest capture(WarpGroup group) {
         Set<Entity> roots = Collections.newSetFromMap(new IdentityHashMap<>());
-        for (Entity entity : ship.getLevel().getEntities((Entity)null, source.inflate(1), e -> !e.isRemoved())) {
-            Entity root = entity.getRootVehicle();
-            if (Sable.HELPER.getTrackingOrVehicleSubLevel(root) != ship) return null;
-            roots.add(root);
+        var ships = Set.copyOf(group.ships());
+        var level = group.ships().getFirst().getLevel();
+        for (ServerSubLevel ship : group.ships()) {
+            AABB source = ship.boundingBox().toMojang();
+            for (Entity entity : level.getEntities((Entity)null, source.inflate(1), e -> !e.isRemoved())) {
+                Entity root = entity.getRootVehicle();
+                var tracking = Sable.HELPER.getTrackingOrVehicleSubLevel(root);
+                if (!(tracking instanceof ServerSubLevel tracked) || !ships.contains(tracked)) return null;
+                roots.add(root);
+            }
         }
         List<Entry> entries = new ArrayList<>();
         Set<Entity> seen = Collections.newSetFromMap(new IdentityHashMap<>());
         for (Entity root : roots) {
             for (Entity entity : root.getSelfAndPassengers().toList()) {
-                if (!seen.add(entity) || entity.isRemoved() || entity.level() != ship.getLevel()
-                        || !source.inflate(4).contains(entity.position())) return null;
+                if (!seen.add(entity) || entity.isRemoved() || entity.level() != level
+                        || !group.bounds().inflate(4).contains(entity.position())) return null;
                 if (entries.size() >= MAX_ENTITIES) return null;
                 entries.add(new Entry(entity, entity.position()));
             }
