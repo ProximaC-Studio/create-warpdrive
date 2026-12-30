@@ -70,3 +70,9 @@ tasks.register('verifyConnectedArrival', JavaExec) {
     mainClass = 'studio.proximac.warpdrive.math.ConnectedArrivalTest'
 }
 tasks.named('check') { dependsOn 'verifyConnectedArrival' }
+tasks.register('verifyTerrainGrid', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'studio.proximac.warpdrive.math.TerrainGridTest'
+}
+tasks.named('check') { dependsOn 'verifyTerrainGrid' }
