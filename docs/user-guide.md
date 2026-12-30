@@ -38,8 +38,19 @@ Once the field is fully charged on an assembled ship, right-click the Armillary 
 
 View the ship from outside to see the lensing around the field. The lens pass is disabled inside the field and when Fabulous graphics, Iris or Oculus are active. The world-space field remains visible when the lens pass is disabled.
 
-## Current limitations
+## Jump to a destination
 
-The field and compression are visual previews and have not yet been verified in game. They do not select destinations, remove ships or teleport ships. Connections that Sable does not report are not included in the bounds.
+1. Assemble and power a ship with an Armillary. Wait for the field to charge fully.
+2. Run `/warpdrive destination <x> <y> <z>` in the same dimension. The coordinates mark the destination of the field center. The command accepts Minecraft coordinates, including relative coordinates.
+3. Right-click the charged Armillary with an empty hand. The compression sequence begins.
+4. Move clear of the ship before the flash, about 2.5 seconds after activation. All entities must be outside the ship's bounding box plus a one-block margin when the jump occurs. The jump stops if the shaft loses power.
+
+Use `/warpdrive clear` to remove your selected destination and return to preview-only activation. Selections last until logout or clearing. A ship can jump again after a five-second cooldown.
+
+## Jump restrictions
+
+The prototype supports one unconnected Sable hull at a time, in the same dimension. The destination must be 8–256 blocks from the field center, inside the world border and build height, outside the shipyard, in loaded chunks and free of blocks, other ships and entities. The ship's world-aligned bounding box must fit within 64 blocks on each axis and 32,768 cubic blocks. Checks are conservative and may reject a clear space near terrain or bystanders.
+
+Passengers, including the operator, cannot travel yet. The jump is rejected if entities are detected near the source or destination at the crossing. Test in a backup world. Rendering and Sable relocation have not yet been verified in game.
 
 If the block is missing, check the mod list and `logs/latest.log` for missing dependencies or version mismatches. If it is visible but stationary, check shaft alignment, network speed and stress capacity.

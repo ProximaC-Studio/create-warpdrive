@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0-dev
+
+- Added experimental same-dimension ship relocation through the Sable physics pipeline.
+- Added destination commands, landing checks, a cooldown and jump geometry checks.
+- Jumps currently require an unoccupied, unconnected hull and loaded destination chunks. In-game validation remains pending.
+
 ## 0.3.0-dev
 
 - Added a server-triggered, synchronized compression preview with easing and a flash.

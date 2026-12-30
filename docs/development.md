@@ -17,8 +17,18 @@ The lens pass handles up to four visible fields and is skipped for a camera insi
 
 Run `./gradlew build` with Java 21 for the bounds and compression checks. In game, test the field from above, below and around a moving ship. Check foreground occlusion, charging, power loss, window resizing and the graphics fallbacks. Test connected hulls and synchronization on a dedicated server. The locator samples bounds every ten ticks while active, and only includes connections reported by Sable.
 
+## Experimental relocation
+
+JumpService validates the ship and landing box on the server, then queues the crossing for the server post-tick event. At the flash it rechecks the active Armillary, power, bounds, loaded chunks, collisions and nearby entities. It calls Sable's physics pipeline teleport with the original orientation and resets velocity. Sable handles its normal pose replication. This behavior needs a live integration test.
+
+The first implementation permits only unconnected, unoccupied hulls in the same dimension. Its bounding-box checks are deliberately conservative. Sable-reported connections are rejected. The destination is selected per player through a server command and is cleared on logout.
+
+## Validation
+
+Run `./gradlew build` with Java 21 for bounds, compression and jump geometry checks. In a backed-up test world, try an empty ship, an obstructed destination, unloaded chunks, power loss, nearby entities, a connected hull and a second jump during cooldown. Check pose synchronization with a second client and verify the ship after restarting the world. Check the lens from above and below, window resizing and graphics fallbacks.
+
 ## Next integration
 
-Implement server-authoritative warp state, destination validation and safe relocation. Synchronize phase, timing and field bounds to tracking clients and passengers. Add transit and arrival effects, then test moving and connected hulls, passengers and dedicated servers in game.
+Add passenger manifests and explicit client crossing synchronization before permitting occupied jumps. Investigate Sable connection and constraint handling before enabling connected hulls. Cross-dimension transfer requires a separate design. Add navigation UI and arrival effects after the relocation path has been tested.
 
 Avoid committing third-party mod jars. Check the installed Aeronautics/Sable versions against their API before adding compile dependencies.
