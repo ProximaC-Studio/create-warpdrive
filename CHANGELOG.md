@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0-dev
+
+- Added manifests for Sable-tracked players, mobs and riding trees.
+- Added client notices to rebase ship snapshots across the jump.
+- Added snapshot-side checks. Multiplayer and seated-rider testing remain pending.
+
 ## 0.4.0-dev
 
 - Added experimental same-dimension ship relocation through the Sable physics pipeline.

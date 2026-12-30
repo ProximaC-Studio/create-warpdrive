@@ -7,11 +7,11 @@ An experimental Create: Aeronautics addon for armillary-powered warp effects and
 - Craftable Armillary with Create shaft input, rotating rings and procedural sparks
 - Sable hull measurement with a three-block safety margin
 - Synchronized field charging, gravitational lensing and a compression flash
-- Same-dimension jumps for unoccupied, unconnected ships with destination checks
+- Same-dimension jumps with tracked passengers and destination checks
 
-Set a destination with `/warpdrive destination <x> <y> <z>`, charge an assembled ship's Armillary, then right-click it with an empty hand. Clear all entities from the ship before the flash. Without a selected destination, right-click runs the visual preview only.
+Set a destination with `/warpdrive destination <x> <y> <z>`, charge an assembled ship's Armillary, then right-click it with an empty hand. Remain aboard for the flash. Without a selected destination, right-click runs the visual preview only.
 
-This is a development build. Ship relocation and rendering still need in-game validation. Passenger transport, connected hulls and cross-dimension jumps are not supported.
+This is a development build. Ship relocation and rendering still need in-game validation. Connected hulls and cross-dimension jumps are not supported. Passenger synchronization is experimental.
 
 See the [user guide and crafting recipe](docs/user-guide.md).
 
