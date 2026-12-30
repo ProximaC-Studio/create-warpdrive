@@ -1,15 +1,30 @@
 package studio.proximac.warpdrive.content;
 
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
+import dev.ryanhcode.sable.api.block.BlockEntitySubLevelActor;
+import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import studio.proximac.warpdrive.compat.SableFieldLocator;
+import studio.proximac.warpdrive.math.FieldBounds;
 
-/** Client animation follows the kinetic network's synchronized speed. */
-public final class ArmillaryBlockEntity extends KineticBlockEntity {
+/** Create kinetic input, server-owned field progress and client animation. */
+public final class ArmillaryBlockEntity extends KineticBlockEntity implements BlockEntitySubLevelActor {
     private float spin;
     private float previousSpin;
     private float velocity;
+    private float fieldProgress;
+    private float visualProgress;
+    private float previousVisualProgress;
+    private Vec3 fieldOffset = Vec3.ZERO;
+    private double fieldRadius;
+    private long lastShipTick = Long.MIN_VALUE;
+    private int shipTicks;
 
     public ArmillaryBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -18,17 +33,82 @@ public final class ArmillaryBlockEntity extends KineticBlockEntity {
     @Override
     public void tick() {
         super.tick();
-        if (level == null || !level.isClientSide) return;
+        if (level == null) return;
+        if (!level.isClientSide) {
+            if (fieldProgress > 0 && lastShipTick != Long.MIN_VALUE && level.getGameTime() - lastShipTick > 2) {
+                fieldProgress = 0;
+                fieldRadius = 0;
+                sendData();
+            }
+            return;
+        }
         previousSpin = spin;
         float target = Math.max(-1f, Math.min(1f, getSpeed() / 256f)) * 0.28f;
         velocity += (target - velocity) * 0.08f;
         if (Math.abs(velocity) < 0.00001f && target == 0) velocity = 0;
         spin += velocity;
+        previousVisualProgress = visualProgress;
+        visualProgress += (fieldProgress - visualProgress) * 0.3f;
     }
 
-    public float spin(float partialTick) {
-        return previousSpin + (spin - previousSpin) * partialTick;
+    @Override
+    public void sable$tick(ServerSubLevel ship) {
+        if (level == null || level.isClientSide || ship.isRemoved()) return;
+        lastShipTick = level.getGameTime();
+        boolean powered = Math.abs(getSpeed()) > 0 && !isOverStressed();
+        float old = fieldProgress;
+        fieldProgress = Math.max(0, Math.min(1, fieldProgress + (powered ? 0.01f : -0.02f)));
+        if (fieldProgress > 0 && (shipTicks % 10 == 0 || fieldRadius == 0)) {
+            FieldBounds bounds = SableFieldLocator.measure(ship, 3);
+            if (bounds == null) {
+                fieldProgress = 0;
+                fieldRadius = 0;
+            } else {
+                var c = bounds.center();
+                fieldOffset = new Vec3(c.x() - worldPosition.getX(),
+                        c.y() - worldPosition.getY(), c.z() - worldPosition.getZ());
+                fieldRadius = bounds.radius();
+            }
+        }
+        if (old != fieldProgress && (shipTicks % 5 == 0 || fieldProgress == 0 || fieldProgress == 1)
+                || fieldProgress > 0 && shipTicks % 10 == 0) {
+            sendData();
+        }
+        shipTicks++;
     }
 
+    @Override
+    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
+        super.write(tag, registries, clientPacket);
+        if (!clientPacket) return;
+        tag.putFloat("FieldProgress", fieldProgress);
+        tag.putDouble("FieldRadius", fieldRadius);
+        tag.putDouble("FieldX", fieldOffset.x);
+        tag.putDouble("FieldY", fieldOffset.y);
+        tag.putDouble("FieldZ", fieldOffset.z);
+    }
+
+    @Override
+    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
+        super.read(tag, registries, clientPacket);
+        if (!clientPacket) return;
+        fieldProgress = tag.getFloat("FieldProgress");
+        fieldRadius = tag.getDouble("FieldRadius");
+        fieldOffset = new Vec3(tag.getDouble("FieldX"), tag.getDouble("FieldY"), tag.getDouble("FieldZ"));
+    }
+
+    public float spin(float partialTick) { return previousSpin + (spin - previousSpin) * partialTick; }
     public float activity() { return Math.min(1f, Math.abs(velocity) / 0.28f); }
+    public float visualProgress(float partialTick) {
+        return previousVisualProgress + (visualProgress - previousVisualProgress) * partialTick;
+    }
+    public Vec3 fieldOffset() { return fieldOffset; }
+    public double fieldRadius() { return fieldRadius; }
+
+    /** Bounds are in the same plot space as the block entity. */
+    public AABB fieldRenderBounds() {
+        if (fieldRadius <= 0 || fieldProgress <= 0) return new AABB(worldPosition);
+        Vec3 center = Vec3.atLowerCornerOf(worldPosition).add(fieldOffset);
+        return new AABB(center, center).inflate(fieldRadius + 1).minmax(new AABB(worldPosition));
+    }
 }
