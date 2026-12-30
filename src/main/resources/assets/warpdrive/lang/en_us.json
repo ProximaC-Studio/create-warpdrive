@@ -4,7 +4,7 @@
   "message.warpdrive.preview_unavailable": "Assemble the ship and wait for the field to charge",
   "message.warpdrive.destination_set": "Warp destination set to %s, %s, %s. Right-click a charged Armillary.",
   "message.warpdrive.destination_cleared": "Warp destination cleared",
-  "message.warpdrive.jump_started": "Jump charging. Clear all entities from the ship before the flash.",
+  "message.warpdrive.jump_started": "Jump charging. Remain aboard to travel with the ship.",
   "message.warpdrive.jump_complete": "Warp jump complete",
   "message.warpdrive.jump_connected": "Jump blocked: connected hulls are not supported yet",
   "message.warpdrive.jump_too_large": "Jump blocked: hull exceeds the prototype size limit",
@@ -12,7 +12,7 @@
   "message.warpdrive.jump_boundary": "Jump blocked: destination outside the world or inside the shipyard",
   "message.warpdrive.jump_unloaded": "Jump blocked: destination chunks are not loaded",
   "message.warpdrive.jump_obstructed": "Jump blocked: destination is obstructed",
-  "message.warpdrive.jump_occupied": "Jump blocked: clear entities from the ship and destination",
+  "message.warpdrive.jump_occupied": "Jump blocked: an untracked entity is near the ship or destination, or the passenger limit was reached",
   "message.warpdrive.jump_unavailable": "Jump unavailable. Assemble and fully charge the Armillary in the same dimension.",
   "message.warpdrive.jump_cooldown": "Jump blocked: the ship is cooling down"
 }

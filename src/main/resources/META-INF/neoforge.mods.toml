@@ -4,7 +4,7 @@ license="MIT"
 
 [[mods]]
 modId="warpdrive"
-version="0.4.0-dev"
+version="0.5.0-dev"
 displayName="Create: Warpdrive"
 authors="ProximaC Studio"
 description='''An armillary-powered warp travel addon for Create: Aeronautics.'''

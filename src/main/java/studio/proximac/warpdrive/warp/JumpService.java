@@ -5,6 +5,8 @@ import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem;
 import net.minecraft.core.BlockPos;
+import net.neoforged.neoforge.network.PacketDistributor;
+import studio.proximac.warpdrive.network.JumpNotice;
 import studio.proximac.warpdrive.content.ArmillaryBlockEntity;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.AABB;
@@ -48,9 +50,13 @@ public final class JumpService {
                 || container.inBounds(BlockPos.containing(target.minX, target.minY, target.maxZ))
                 || container.inBounds(BlockPos.containing(target.maxX, target.minY, target.minZ))) return Result.BOUNDARY;
         if (!level.hasChunksAt(min, max)) return Result.UNLOADED;
-        // Conservative boxes also reject nearby bystanders and entities in empty parts of a hull.
-        if ((crossing && !level.getEntities((net.minecraft.world.entity.Entity) null, source.inflate(1), e -> !e.isRemoved()).isEmpty())
-                || !level.getEntities((net.minecraft.world.entity.Entity) null, target, e -> !e.isRemoved()).isEmpty())
+        // Untracked bystanders are never transported with the ship.
+        if (crossing) {
+            var passengers = PassengerManifest.capture(ship, source);
+            if (passengers == null) return Result.OCCUPIED;
+            if (!passengers.landingClear(ship, delta)) return Result.OBSTRUCTED;
+        }
+        if (!level.getEntities((net.minecraft.world.entity.Entity) null, target, e -> !e.isRemoved()).isEmpty())
             return Result.OCCUPIED;
         if (!level.noCollision(null, target)) return Result.OBSTRUCTED;
         for (var other : container.getAllSubLevels()) {
@@ -80,15 +86,35 @@ public final class JumpService {
                         var pipeline = SubLevelPhysicsSystem.require(level).getPipeline();
                         Vec3 center = ship.logicalPose().transformPosition(request.localCenter());
                         Vec3 delta = request.destination().subtract(center);
-                        var position = new org.joml.Vector3d(ship.logicalPose().position()).add(delta.x, delta.y, delta.z);
-                        var orientation = new org.joml.Quaterniond(ship.logicalPose().orientation());
-                        pipeline.resetVelocity(ship);
-                        pipeline.teleport(ship, position, orientation);
-                        LAST_JUMP.put(ship, level.getGameTime());
-                        ship.updateLastPose();
-                        ship.updateBoundingBox();
-                        ship.forceUpdateGlobalBounds();
-                        pipeline.wakeUp(ship);
+                        var passengers = PassengerManifest.capture(ship, ship.boundingBox().toMojang());
+                        if (passengers == null || !passengers.landingClear(ship, delta)) {
+                            result = Result.OCCUPIED;
+                        } else {
+                            var position = new org.joml.Vector3d(ship.logicalPose().position()).add(delta.x, delta.y, delta.z);
+                            Vec3 from = new Vec3(ship.logicalPose().position().x(), ship.logicalPose().position().y(),
+                                    ship.logicalPose().position().z());
+                            var tracking = new java.util.HashSet<>(ship.getTrackingPlayers());
+                            var orientation = new org.joml.Quaterniond(ship.logicalPose().orientation());
+                            pipeline.resetVelocity(ship);
+                            pipeline.teleport(ship, position, orientation);
+                            LAST_JUMP.put(ship, level.getGameTime());
+                            ship.updateLastPose();
+                            ship.updateBoundingBox();
+                            ship.forceUpdateGlobalBounds();
+                            pipeline.wakeUp(ship);
+                            JumpNotice notice = new JumpNotice(ship.getUniqueId(), from, delta);
+                            for (var watcher : level.players()) {
+                                if (tracking.contains(watcher.getUUID()) || watcher.position().distanceToSqr(from) < 65536
+                                        || watcher.position().distanceToSqr(from.add(delta)) < 65536) {
+                                    try {
+                                        PacketDistributor.sendToPlayer(watcher, notice);
+                                    } catch (RuntimeException error) {
+                                        System.getLogger("warpdrive").log(System.Logger.Level.WARNING, "Could not notify warp observer", error);
+                                    }
+                                }
+                            }
+                            passengers.move(delta);
+                        }
                     }
                 }
             } catch (RuntimeException error) {
