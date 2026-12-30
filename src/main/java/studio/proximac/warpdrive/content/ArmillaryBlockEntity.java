@@ -13,6 +13,8 @@ import net.minecraft.world.phys.Vec3;
 import studio.proximac.warpdrive.compat.SableFieldLocator;
 import studio.proximac.warpdrive.math.FieldBounds;
 import studio.proximac.warpdrive.math.CompressionCurve;
+import studio.proximac.warpdrive.warp.JumpService;
+import java.util.UUID;
 
 /** Create kinetic input, server-owned field progress and client animation. */
 public final class ArmillaryBlockEntity extends KineticBlockEntity implements BlockEntitySubLevelActor {
@@ -27,6 +29,10 @@ public final class ArmillaryBlockEntity extends KineticBlockEntity implements Bl
     private long lastShipTick = Long.MIN_VALUE;
     private int shipTicks;
     private long sequenceStart = -1;
+    private Vec3 pendingDestination;
+    private UUID jumpPlayer;
+    private boolean jumpQueued;
+    private ServerSubLevel owningShip;
 
     public ArmillaryBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -41,6 +47,9 @@ public final class ArmillaryBlockEntity extends KineticBlockEntity implements Bl
                 fieldProgress = 0;
                 fieldRadius = 0;
                 sequenceStart = -1;
+                pendingDestination = null;
+                jumpPlayer = null;
+                jumpQueued = false;
                 sendData();
             }
             return;
@@ -57,11 +66,21 @@ public final class ArmillaryBlockEntity extends KineticBlockEntity implements Bl
     @Override
     public void sable$tick(ServerSubLevel ship) {
         if (level == null || level.isClientSide || ship.isRemoved()) return;
+        owningShip = ship;
         lastShipTick = level.getGameTime();
         boolean powered = Math.abs(getSpeed()) > 0 && !isOverStressed();
         if (sequenceStart >= 0 && (!powered || level.getGameTime() - sequenceStart >= CompressionCurve.DURATION)) {
             sequenceStart = -1;
+            pendingDestination = null;
+            jumpPlayer = null;
+            jumpQueued = false;
             sendData();
+        }
+        if (sequenceStart >= 0 && pendingDestination != null && !jumpQueued
+                && level.getGameTime() - sequenceStart >= 50) {
+            jumpQueued = true;
+            Vec3 localCenter = Vec3.atLowerCornerOf(worldPosition).add(fieldOffset);
+            JumpService.enqueue(ship, this, localCenter, pendingDestination, jumpPlayer);
         }
         float old = fieldProgress;
         fieldProgress = Math.max(0, Math.min(1, fieldProgress + (powered ? 0.01f : -0.02f)));
@@ -114,6 +133,38 @@ public final class ArmillaryBlockEntity extends KineticBlockEntity implements Bl
         sequenceStart = level.getGameTime();
         sendData();
         return true;
+    }
+
+    public ServerSubLevel owningShip() { return owningShip; }
+
+    public JumpService.Result beginJump(ServerSubLevel ship, Vec3 destination, UUID player) {
+        if (level == null || level.isClientSide || ship.isRemoved() || ship.getLevel() != level
+                || lastShipTick == Long.MIN_VALUE || level.getGameTime() - lastShipTick > 2
+                || fieldProgress < 0.99f || fieldRadius <= 0 || sequenceStart >= 0
+                || getSpeed() == 0 || isOverStressed()) return JumpService.Result.UNAVAILABLE;
+        Vec3 localCenter = Vec3.atLowerCornerOf(worldPosition).add(fieldOffset);
+        var result = JumpService.check(ship, localCenter, destination, false);
+        if (result != JumpService.Result.READY) return result;
+        pendingDestination = destination;
+        jumpPlayer = player;
+        jumpQueued = false;
+        sequenceStart = level.getGameTime();
+        sendData();
+        return JumpService.Result.READY;
+    }
+
+    public boolean canCross(ServerSubLevel ship, Vec3 destination) {
+        return !isRemoved() && owningShip == ship && destination.equals(pendingDestination) && level != null && !level.isClientSide && pendingDestination != null && jumpQueued
+                && sequenceStart >= 0 && level.getGameTime() - sequenceStart >= 50
+                && getSpeed() != 0 && !isOverStressed() && fieldProgress >= 0.99f;
+    }
+
+    public void finishJump(boolean success) {
+        pendingDestination = null;
+        jumpPlayer = null;
+        jumpQueued = false;
+        if (!success) sequenceStart = -1;
+        sendData();
     }
 
     public double sequenceTime(float partialTick) {
