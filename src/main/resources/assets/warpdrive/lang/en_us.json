@@ -14,5 +14,8 @@
   "message.warpdrive.jump_obstructed": "Jump blocked: destination is obstructed",
   "message.warpdrive.jump_occupied": "Jump blocked: an untracked entity is near the ship or destination, or the passenger limit was reached",
   "message.warpdrive.jump_unavailable": "Jump unavailable. Assemble and fully charge the Armillary in the same dimension.",
-  "message.warpdrive.jump_cooldown": "Jump blocked: the ship is cooling down"
+  "message.warpdrive.jump_cooldown": "Jump blocked: the ship is cooling down",
+  "block.warpdrive.navigation_console": "Navigation Console",
+  "screen.warpdrive.navigation": "Warp Navigation",
+  "message.warpdrive.nav_unavailable": "Place the console on a valid assembled ship or connected group"
 }

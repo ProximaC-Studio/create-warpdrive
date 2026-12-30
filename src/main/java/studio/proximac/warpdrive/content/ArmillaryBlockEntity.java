@@ -142,6 +142,11 @@ public final class ArmillaryBlockEntity extends KineticBlockEntity implements Bl
     }
 
     public ServerSubLevel owningShip() { return owningShip; }
+    public float charge() { return fieldProgress; }
+    public Vec3 worldFieldCenter() {
+        Vec3 local = Vec3.atLowerCornerOf(worldPosition).add(fieldOffset);
+        return owningShip == null ? local : owningShip.logicalPose().transformPosition(local);
+    }
 
     public JumpService.Result beginJump(ServerSubLevel ship, Vec3 destination, UUID player) {
         if (level == null || level.isClientSide || ship.isRemoved() || ship.getLevel() != level

@@ -16,6 +16,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import studio.proximac.warpdrive.content.ArmillaryBlock;
 import studio.proximac.warpdrive.content.ArmillaryBlockEntity;
+import studio.proximac.warpdrive.content.NavigationConsoleBlock;
 
 @Mod(Warpdrive.ID)
 public final class Warpdrive {
@@ -30,6 +31,11 @@ public final class Warpdrive {
                     Block.Properties.ofFullCopy(Blocks.POLISHED_ANDESITE).noOcclusion()));
     public static final DeferredHolder<Item, BlockItem> ARMILLARY_ITEM =
             ITEMS.register("armillary", () -> new BlockItem(ARMILLARY.get(), new Item.Properties()));
+    public static final DeferredHolder<Block, NavigationConsoleBlock> NAVIGATION_CONSOLE =
+            BLOCKS.register("navigation_console", () -> new NavigationConsoleBlock(
+                    Block.Properties.ofFullCopy(Blocks.POLISHED_DEEPSLATE).noOcclusion()));
+    public static final DeferredHolder<Item, BlockItem> NAVIGATION_CONSOLE_ITEM =
+            ITEMS.register("navigation_console", () -> new BlockItem(NAVIGATION_CONSOLE.get(), new Item.Properties()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ArmillaryBlockEntity>> ARMILLARY_ENTITY =
             ENTITIES.register("armillary", () -> BlockEntityType.Builder.of(
                     (pos, state) -> new ArmillaryBlockEntity(Warpdrive.ARMILLARY_ENTITY.get(), pos, state), ARMILLARY.get()).build(null));
@@ -43,7 +49,10 @@ public final class Warpdrive {
     }
 
     private void creativeTab(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey() == CreativeModeTabs.REDSTONE_BLOCKS) event.accept(ARMILLARY_ITEM.get());
+        if (event.getTabKey() == CreativeModeTabs.REDSTONE_BLOCKS) {
+            event.accept(ARMILLARY_ITEM.get());
+            event.accept(NAVIGATION_CONSOLE_ITEM.get());
+        }
     }
 
     private void setup(FMLCommonSetupEvent event) {
