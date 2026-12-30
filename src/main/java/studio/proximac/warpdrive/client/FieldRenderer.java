@@ -10,6 +10,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import studio.proximac.warpdrive.content.ArmillaryBlockEntity;
 import studio.proximac.warpdrive.math.CompressionCurve;
+import studio.proximac.warpdrive.math.ArrivalCurve;
 
 /** A translucent, world-space preview surface with latitude and longitude bands. */
 public final class FieldRenderer {
@@ -28,7 +29,13 @@ public final class FieldRenderer {
                 * CompressionCurve.radiusScale(time);
         if (radius < 0.001) return;
         Vec3 offset = entity.fieldOffset();
-        LensPass.submit(poses.last(), offset, (float)radius, CompressionCurve.lens(time, progress));
+        float arrival = ArrivalCurve.phase(time, entity.jumpArrived());
+        if (arrival >= 0) {
+            LensPass.submit(poses.last(), offset, (float)(entity.fieldRadius() * ArrivalCurve.radius(arrival)),
+                    0.8f * ArrivalCurve.intensity(arrival));
+        } else {
+            LensPass.submit(poses.last(), offset, (float)radius, CompressionCurve.lens(time, progress));
+        }
         poses.pushPose();
         poses.translate(offset.x, offset.y, offset.z);
         VertexConsumer out = buffers.getBuffer(SURFACE);
@@ -67,6 +74,7 @@ public final class FieldRenderer {
                 point(poses.last(), out, radius * 1.002, b, angle, bandAlpha / 2);
             }
         }
+        if (arrival >= 0) ArrivalRenderer.render(poses.last(), out, entity.fieldRadius(), arrival);
         if (flash > 0.01f) {
             double flashRadius = entity.fieldRadius() * (0.025 + 0.10 * flash);
             for (int lat = 0; lat < 8; lat++) {

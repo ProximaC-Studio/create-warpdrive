@@ -32,6 +32,7 @@ public final class ArmillaryBlockEntity extends KineticBlockEntity implements Bl
     private Vec3 pendingDestination;
     private UUID jumpPlayer;
     private boolean jumpQueued;
+    private boolean jumpArrived;
     private ServerSubLevel owningShip;
 
     public ArmillaryBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
@@ -47,6 +48,7 @@ public final class ArmillaryBlockEntity extends KineticBlockEntity implements Bl
                 fieldProgress = 0;
                 fieldRadius = 0;
                 sequenceStart = -1;
+                jumpArrived = false;
                 pendingDestination = null;
                 jumpPlayer = null;
                 jumpQueued = false;
@@ -71,6 +73,7 @@ public final class ArmillaryBlockEntity extends KineticBlockEntity implements Bl
         boolean powered = Math.abs(getSpeed()) > 0 && !isOverStressed();
         if (sequenceStart >= 0 && (!powered || level.getGameTime() - sequenceStart >= CompressionCurve.DURATION)) {
             sequenceStart = -1;
+            jumpArrived = false;
             pendingDestination = null;
             jumpPlayer = null;
             jumpQueued = false;
@@ -108,6 +111,7 @@ public final class ArmillaryBlockEntity extends KineticBlockEntity implements Bl
         super.write(tag, registries, clientPacket);
         if (!clientPacket) return;
         tag.putLong("SequenceStart", sequenceStart);
+        tag.putBoolean("JumpArrived", jumpArrived);
         tag.putFloat("FieldProgress", fieldProgress);
         tag.putDouble("FieldRadius", fieldRadius);
         tag.putDouble("FieldX", fieldOffset.x);
@@ -120,6 +124,7 @@ public final class ArmillaryBlockEntity extends KineticBlockEntity implements Bl
         super.read(tag, registries, clientPacket);
         if (!clientPacket) return;
         sequenceStart = tag.contains("SequenceStart") ? tag.getLong("SequenceStart") : -1;
+        jumpArrived = tag.getBoolean("JumpArrived");
         fieldProgress = tag.getFloat("FieldProgress");
         fieldRadius = tag.getDouble("FieldRadius");
         fieldOffset = new Vec3(tag.getDouble("FieldX"), tag.getDouble("FieldY"), tag.getDouble("FieldZ"));
@@ -130,6 +135,7 @@ public final class ArmillaryBlockEntity extends KineticBlockEntity implements Bl
         if (level == null || level.isClientSide || lastShipTick == Long.MIN_VALUE
                 || level.getGameTime() - lastShipTick > 2 || fieldProgress < 0.99f
                 || fieldRadius <= 0 || sequenceStart >= 0 || getSpeed() == 0 || isOverStressed()) return false;
+        jumpArrived = false;
         sequenceStart = level.getGameTime();
         sendData();
         return true;
@@ -148,6 +154,7 @@ public final class ArmillaryBlockEntity extends KineticBlockEntity implements Bl
         pendingDestination = destination;
         jumpPlayer = player;
         jumpQueued = false;
+        jumpArrived = false;
         sequenceStart = level.getGameTime();
         sendData();
         return JumpService.Result.READY;
@@ -160,12 +167,15 @@ public final class ArmillaryBlockEntity extends KineticBlockEntity implements Bl
     }
 
     public void finishJump(boolean success) {
+        jumpArrived = success;
         pendingDestination = null;
         jumpPlayer = null;
         jumpQueued = false;
         if (!success) sequenceStart = -1;
         sendData();
     }
+
+    public boolean jumpArrived() { return jumpArrived; }
 
     public double sequenceTime(float partialTick) {
         if (sequenceStart < 0 || level == null) return -1;
