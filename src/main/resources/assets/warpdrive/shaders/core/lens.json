@@ -1,0 +1,12 @@
+{
+  "vertex": "warpdrive:lens",
+  "fragment": "warpdrive:lens",
+  "samplers": [{"name": "SceneSampler"}, {"name": "DepthSampler"}],
+  "uniforms": [
+    {"name": "LensCenter", "type": "float", "count": 2, "values": [0.5, 0.5]},
+    {"name": "LensRadius", "type": "float", "count": 1, "values": [0.1]},
+    {"name": "Aspect", "type": "float", "count": 1, "values": [1.0]},
+    {"name": "Strength", "type": "float", "count": 1, "values": [0.0]},
+    {"name": "FrontDepth", "type": "float", "count": 1, "values": [1.0]}
+  ]
+}
