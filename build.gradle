@@ -58,3 +58,9 @@ tasks.register('verifyJumpGeometry', JavaExec) {
     mainClass = 'studio.proximac.warpdrive.math.JumpGeometryTest'
 }
 tasks.named('check') { dependsOn 'verifyJumpGeometry' }
+tasks.register('verifyJumpSide', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'studio.proximac.warpdrive.math.JumpSideTest'
+}
+tasks.named('check') { dependsOn 'verifyJumpSide' }
