@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0-dev
+
+- Added Sable-based hull measurement and a powered spherical field preview.
+- Added server-synchronized field progress and client rendering.
+- In-game validation remains pending.
+
 ## 0.1.0
 
 - Added the NeoForge 1.21.1 project and Create kinetic integration.

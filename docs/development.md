@@ -9,9 +9,9 @@
 
 ## Planned integration
 
-The current block demonstrates Create kinetic input and local ring animation. It does not move ships. FieldBounds is a standalone geometry helper and is not yet connected to Sable.
+The Armillary uses Create kinetic input and local ring animation. SableFieldLocator measures the owning sublevel and Sable-reported connections in the owner’s plot space. The server advances field progress and sends bounds to clients. FieldRenderer draws a translucent sphere. This preview does not move ships and has not been tested in game.
 
-Resolve the armillary's owning sublevel, collect the connected hulls, transform their bounds into a common world frame, and supply their corners to FieldBounds. Recompute when the hull changes. Use the resulting center and radius for a client-rendered field. Keep the armillary's placement independent of the field center.
+The locator samples connected hull bounds every ten ticks while active. Connections are limited to those returned by Sable. Test moving and connected hulls and confirm render culling and synchronization on a dedicated server.
 
 Next implement server-authoritative warp state, destination validation and safe relocation. Synchronize phase, timing and field bounds to tracking clients and passengers. Add the field shader, lightning, transit and arrival effects with a non-shader fallback. Test moving and connected hulls, passengers and dedicated servers in game.
 

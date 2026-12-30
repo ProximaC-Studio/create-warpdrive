@@ -28,8 +28,12 @@ The recipe produces one Armillary. Brass Ingots and the Shaft come from Create. 
 
 The Armillary currently consumes 8 stress units per RPM. Check the network's stress capacity if the rings do not turn. The direction of rotation follows the shaft.
 
+## Preview the ship field
+
+Assemble the ship with Create: Aeronautics, then power the Armillary through its shaft. The field is intended to grow over roughly five seconds and shrink when power stops. Its center is calculated from the owning Sable sublevel and its reported connected sublevels, with a three-block margin. The Armillary may sit anywhere on the hull.
+
 ## Current limitations
 
-This release is a visual prototype. It does not select destinations, generate a ship-sized field, or teleport ships. Placing it on an assembled Aeronautics ship has not yet been verified in game.
+The field is a visual preview and has not yet been verified in game. It does not select destinations or teleport ships. Connections that Sable does not report are not included in the bounds.
 
 If the block is missing, check the mod list and `logs/latest.log` for missing dependencies or version mismatches. If it is visible but stationary, check shaft alignment, network speed and stress capacity.

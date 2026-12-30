@@ -6,9 +6,10 @@ An experimental Create: Aeronautics addon for armillary-powered warp travel on M
 
 - A craftable armillary block accepting Create shaft rotation
 - Three animated rings, a luminous core and procedural sparks
-- A standalone bounding-sphere calculation for future ship fields
+- Sable sublevel detection and a ship-sized translucent field preview
+- Bounding-sphere calculation with a three-block margin
 
-Ship discovery, warp activation, relocation, the enclosing field, lensing, transit and navigation screens are planned. The prototype does not yet teleport ships.
+Power the Armillary aboard an assembled Sable ship to grow the field. The preview has not yet been verified in game. Warp relocation, gravitational lensing, transit and navigation screens remain planned.
 
 See the [user guide and crafting recipe](docs/user-guide.md) for installation and operation.
 
