@@ -13,6 +13,12 @@ The Armillary uses Create kinetic input and local ring animation. SableFieldLoca
 
 The lens pass handles up to four visible fields and is skipped for a camera inside the field, Fabulous graphics, Iris or Oculus. It uses a screen-space approximation and cannot reveal geometry hidden behind foreground objects. The preview does not move ships. Rendering and Sable integration have not been verified in game.
 
+## Navigation console
+
+NavigationService resolves the console and nearest Armillary on the server. It requires a nearby player with an open console session and rate-limits requests. TerrainGrid samples a fixed 25 by 25 grid at eight-block spacing from loaded chunks. The client interpolates contour lines and projects the hull bounding boxes into a 3D wireframe. The display is approximate and does not include caves or exact block geometry.
+
+NavRequest carries the selected coordinates to the server. Engagement uses the same JumpService validation as the command workflow. NavReply contains terrain and hull telemetry. Opening or refreshing the screen never forces a chunk load.
+
 ## Validation
 
 Run `./gradlew build` with Java 21 for the bounds and compression checks. In game, test the field from above, below and around a moving ship. Check foreground occlusion, charging, power loss, window resizing and the graphics fallbacks. Test connected hulls and synchronization on a dedicated server. The locator samples bounds every ten ticks while active, and only includes connections reported by Sable.
@@ -27,10 +33,10 @@ ArrivalRenderer draws world-space streaks, arcs and wavefronts. ArrivalCurve con
 
 ## Validation
 
-Run `./gradlew build` with Java 21 for bounds, compression, jump geometry, snapshot-side and connected-group checks. In a backed-up test world, try an empty ship, players standing on deck, mobs, seated riders, an obstructed destination, unloaded chunks, power loss, nearby entities, connected hulls, an outside dependency and a second jump during cooldown. Check pose synchronization with a second client and verify the ship after restarting the world. Check the lens from above and below, window resizing and graphics fallbacks.
+Run `./gradlew build` with Java 21 for bounds, compression, jump geometry, snapshot-side, connected-group and terrain-grid checks. In a backed-up test world, try an empty ship, players standing on deck, mobs, seated riders, an obstructed destination, unloaded chunks, power loss, nearby entities, connected hulls, an outside dependency and a second jump during cooldown. Check pose synchronization with a second client and verify the ship after restarting the world. Check the lens from above and below, window resizing and graphics fallbacks. Test console opening, panning, unloaded terrain, altitude selection, invalid destinations, moving ships and multiplayer interaction.
 
 ## Next integration
 
-Validate passenger movement and snapshot rebasing with two clients, including riders and late tracking updates. Validate docked hulls, joints and recovery with the installed Sable physics backend. Connections not reported by Sable cannot be guaranteed to survive a jump. Cross-dimension transfer requires a separate design. Add the navigation console after the relocation path has been tested.
+Validate passenger movement and snapshot rebasing with two clients, including riders and late tracking updates. Validate docked hulls, joints and recovery with the installed Sable physics backend. Connections not reported by Sable cannot be guaranteed to survive a jump. Cross-dimension transfer requires a separate design. Validate the console and its terrain sampling in game before expanding the map to exact hull geometry.
 
 Avoid committing third-party mod jars. Check the installed Aeronautics/Sable versions against their API before adding compile dependencies.

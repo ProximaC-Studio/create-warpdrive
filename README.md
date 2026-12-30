@@ -9,8 +9,9 @@ An experimental Create: Aeronautics addon for armillary-powered warp effects and
 - Synchronized field charging, gravitational lensing and a compression flash
 - Same-dimension jumps for up to eight Sable-connected hulls with tracked passengers
 - Cinematic arrival waves, lightning, star streaks and lensing
+- Craftable navigation console with terrain contours, hull telemetry and warp controls
 
-Set a destination with `/warpdrive destination <x> <y> <z>`, charge an assembled ship's Armillary, then right-click it with an empty hand. Remain aboard for the flash. Without a selected destination, right-click runs the visual preview only.
+Place a Navigation Console on an assembled ship and right-click it. Select a destination on the radar, adjust altitude and engage when the Armillary is charged. The `/warpdrive destination <x> <y> <z>` command remains available.
 
 This is a development build. Ship relocation and rendering still need in-game validation. Connected hulls and passenger synchronization are experimental. Cross-dimension jumps are not supported.
 
