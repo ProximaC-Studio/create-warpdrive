@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0-dev
+
+- Added closed-group relocation for up to eight Sable-connected hulls.
+- Added group landing checks, best-effort recovery and per-hull client notices.
+- Added expanding arrival lensing, lightning, wavefronts and radial streaks.
+- Added group and arrival timing checks. In-game physics and multiplayer validation remain pending.
+
 ## 0.5.0-dev
 
 - Added manifests for Sable-tracked players, mobs and riding trees.

@@ -21,14 +21,16 @@ Run `./gradlew build` with Java 21 for the bounds and compression checks. In gam
 
 JumpService validates the ship and landing box on the server, then queues the crossing for the server post-tick event. At the flash it rechecks the active Armillary, power, bounds, loaded chunks and collisions. PassengerManifest snapshots Sable-tracked entity riding trees before the jump, then translates their positions after the physics teleport. Players receive a vanilla teleport. JumpNotice lets clients rebase old Sable snapshots across the discontinuity for a short period. This behavior needs a live integration test.
 
-The implementation permits only unconnected hulls in the same dimension. Untracked entities near the hull are rejected and passenger count is capped at 64. Its bounding-box checks are deliberately conservative. Sable-reported connections are rejected. The destination is selected per player through a server command and is cleared on logout.
+WarpGroup requires a closed Sable-reported connection set of at most eight hulls, with no outside loading dependencies. GroupRelocator translates each body in one server tick, preserving orientations and relative offsets. It attempts to restore poses and velocities if a backend call fails midway. Recovery is best effort. The passenger manifest is deduplicated across hulls and capped at 64 entities. Untracked entities near the hulls are rejected. Combined bounds and destination checks are deliberately conservative.
+
+ArrivalRenderer draws world-space streaks, arcs and wavefronts. ArrivalCurve controls their timing, and LensPass supplies the expanding lens where supported. The server synchronizes the arrival flag after a successful jump. The destination is selected per player through a server command and is cleared on logout.
 
 ## Validation
 
-Run `./gradlew build` with Java 21 for bounds, compression, jump geometry and snapshot-side checks. In a backed-up test world, try an empty ship, players standing on deck, mobs, seated riders, an obstructed destination, unloaded chunks, power loss, nearby entities, a connected hull and a second jump during cooldown. Check pose synchronization with a second client and verify the ship after restarting the world. Check the lens from above and below, window resizing and graphics fallbacks.
+Run `./gradlew build` with Java 21 for bounds, compression, jump geometry, snapshot-side and connected-group checks. In a backed-up test world, try an empty ship, players standing on deck, mobs, seated riders, an obstructed destination, unloaded chunks, power loss, nearby entities, connected hulls, an outside dependency and a second jump during cooldown. Check pose synchronization with a second client and verify the ship after restarting the world. Check the lens from above and below, window resizing and graphics fallbacks.
 
 ## Next integration
 
-Validate passenger movement and snapshot rebasing with two clients, including riders and late tracking updates. Investigate Sable connection and constraint handling before enabling connected hulls. Cross-dimension transfer requires a separate design. Add navigation UI and arrival effects after the relocation path has been tested.
+Validate passenger movement and snapshot rebasing with two clients, including riders and late tracking updates. Validate docked hulls, joints and recovery with the installed Sable physics backend. Connections not reported by Sable cannot be guaranteed to survive a jump. Cross-dimension transfer requires a separate design. Add the navigation console after the relocation path has been tested.
 
 Avoid committing third-party mod jars. Check the installed Aeronautics/Sable versions against their API before adding compile dependencies.
